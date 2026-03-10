@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎟️ Olly Roma Monitor</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --card: #1a1a24;
+      --accent: #ff3d5a;
+      --accent2: #ff8c42;
+      --text: #f0f0f5;
+      --muted: #6b6b80;
+      --border: rgba(255,255,255,0.07);
+      --glow: rgba(255, 61, 90, 0.25);
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255,61,90,0.15), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(255,140,66,0.08), transparent);
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .header .eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      opacity: 0.9;
+    }
+
+    .header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 8vw, 3rem);
+      font-weight: 800;
+      line-height: 1.05;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 300;
+    }
+
+    /* Status card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,61,90,0.3), transparent 60%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+    .dot.active {
+      background: #2ecc71;
+      box-shadow: 0 0 10px rgba(46, 204, 113, 0.6);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    .dot.error { background: var(--accent); }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.85); }
+    }
+
+    .status-label {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .status-sub {
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: 20px;
+    }
+
+    /* Big CTA button */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 18px 24px;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      box-shadow: 0 8px 30px var(--glow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px var(--glow);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--card);
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    /* Ticker / countdown */
+    .ticker {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ticker-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .ticker-value {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 999px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .countdown-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: inherit;
+      transition: width 1s linear;
+    }
+
+    /* Log */
+    .log-wrap {
+      margin-top: 16px;
+    }
+
+    .log-title {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .log {
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      height: 180px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #888;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .log-entry { display: flex; gap: 8px; }
+    .log-entry .time { color: var(--muted); flex-shrink: 0; }
+    .log-entry.new { color: #2ecc71; }
+    .log-entry.warn { color: var(--accent2); }
+    .log-entry.err { color: var(--accent); }
+
+    /* Tickets found */
+    .ticket-list { margin-top: 16px; }
+
+    .ticket-card {
+      background: linear-gradient(135deg, rgba(255,61,90,0.08), rgba(255,140,66,0.05));
+      border: 1px solid rgba(255,61,90,0.25);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 10px;
+      animation: slide-in 0.4s ease;
+    }
+
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ticket-card .t-price {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .ticket-card .t-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .ticket-card a {
+      color: var(--accent2);
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .ticket-card a:hover { text-decoration: underline; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .empty-state .icon { font-size: 36px; margin-bottom: 8px; }
+
+    /* Sound toggle */
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .controls .btn { width: auto; flex: 1; padding: 14px; font-size: 14px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1a1a2e;
+      border: 1px solid rgba(255,61,90,0.4);
+      color: white;
+      padding: 14px 24px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 9999;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="eyebrow">Fansale Monitor</div>
+    <h1>Olly<br>Roma 🎟️</h1>
+    <p>Notifica istantanea quando appare un biglietto per Roma</p>
+  </div>
+
+  <!-- Push status -->
+  <div class="card" id="push-card">
+    <div class="status-row">
+      <div class="dot" id="push-dot"></div>
+      <div class="status-label" id="push-label">Notifiche non attive</div>
+    </div>
+    <div class="status-sub" id="push-sub">Attiva per ricevere avvisi istantanei anche con il browser chiuso</div>
+  </div>
+
+  <button class="btn btn-primary" id="btn-notify" onclick="toggleNotifications()">
+    🔔 Attiva notifiche push
+  </button>
+
+  <!-- Countdown -->
+  <div class="ticker" id="ticker" style="display:none">
+    <div>
+      <div class="ticker-label">Prossimo controllo tra</div>
+      <div class="ticker-value" id="countdown">—</div>
+    </div>
+    <div style="text-align:right">
+      <div class="ticker-label">Checks totali</div>
+      <div class="ticker-value" id="check-count">0</div>
+    </div>
+  </div>
+  <div class="countdown-bar" id="bar-wrap" style="display:none">
+    <div class="countdown-fill" id="countdown-fill" style="width:100%"></div>
+  </div>
+
+  <div class="controls" id="controls" style="display:none">
+    <button class="btn btn-secondary" onclick="toggleMonitor()">⏸ Pausa</button>
+    <button class="btn btn-secondary" onclick="checkNow()">🔄 Controlla ora</button>
+    <button class="btn btn-secondary" onclick="toggleSound()" id="btn-sound">🔕 Suono off</button>
+  </div>
+
+  <!-- Log -->
+  <div class="log-wrap">
+    <div class="log-title">Log attività</div>
+    <div class="log" id="log"><div class="log-entry"><span class="time">—</span><span>In attesa di avvio...</span></div></div>
+  </div>
+
+  <!-- Tickets -->
+  <div class="ticket-list" id="ticket-list"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Config ────────────────────────────────────────────────────────────────────
+const VAPID_PUBLIC_KEY = "__VAPID_PUBLIC_KEY__"; // Sostituito al deploy
+const CHECK_MIN = 17;   // secondi minimo
+const CHECK_MAX = 23;   // secondi massimo (randomizzato)
+const API_URL = "/.netlify/functions/check-tickets";
+const SUBSCRIBE_URL = "/.netlify/functions/subscribe";
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let monitorActive = false;
+let paused = false;
+let soundEnabled = true;
+let checkCount = 0;
+let seenIds = new Set(JSON.parse(localStorage.getItem("seenIds") || "[]"));
+let timerInterval = null;
+let countdownSecs = 0;
+let maxSecs = 20;
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function randomInterval() {
+  return Math.floor(Math.random() * (CHECK_MAX - CHECK_MIN + 1)) + CHECK_MIN;
+}
+
+function hhmmss() {
+  return new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+function addLog(msg, type = "") {
+  const log = document.getElementById("log");
+  const entry = document.createElement("div");
+  entry.className = `log-entry ${type}`;
+  entry.innerHTML = `<span class="time">${hhmmss()}</span><span>${msg}</span>`;
+  log.appendChild(entry);
+  log.scrollTop = log.scrollHeight;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+function playBeep() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.setValueAtTime(880, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.15);
+    g.gain.setValueAtTime(0.4, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+    o.start(); o.stop(ctx.currentTime + 0.4);
+  } catch {}
+}
+
+// ── Push Notifications ────────────────────────────────────────────────────────
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return new Uint8Array([...raw].map((c) => c.charCodeAt(0)));
+}
+
+async function toggleNotifications() {
+  if (Notification.permission === "granted") {
+    await startMonitor();
+    return;
+  }
+
+  addLog("Richiesta permesso notifiche...");
+  const perm = await Notification.requestPermission();
+
+  if (perm === "granted") {
+    addLog("✅ Notifiche autorizzate!", "new");
+    await registerPush();
+    await startMonitor();
+  } else {
+    addLog("❌ Notifiche rifiutate. Il monitor funzionerà solo con la pagina aperta.", "warn");
+    await startMonitor();
+  }
+}
+
+async function registerPush() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+    addLog("Push non supportato su questo browser.", "warn");
+    return;
+  }
+
+  try {
+    const reg = await navigator.serviceWorker.register("/sw.js");
+    addLog("Service Worker registrato");
+
+    if (VAPID_PUBLIC_KEY === "__VAPID_PUBLIC_KEY__") {
+      addLog("⚠️ VAPID key non configurata – push server-side disabilitato", "warn");
+      return;
+    }
+
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    });
+
+    await fetch(SUBSCRIBE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sub),
+    });
+
+    addLog("🔔 Push subscription registrata sul server!", "new");
+    updatePushUI(true);
+  } catch (err) {
+    addLog(`Errore push: ${err.message}`, "err");
+  }
+}
+
+function updatePushUI(active) {
+  document.getElementById("push-dot").className = "dot " + (active ? "active" : "");
+  document.getElementById("push-label").textContent = active
+    ? "Notifiche push attive"
+    : "Notifiche solo in-page";
+  document.getElementById("push-sub").textContent = active
+    ? "Riceverai avvisi anche con il browser in background"
+    : "Attiva per notifiche anche con browser chiuso";
+  document.getElementById("btn-notify").textContent = active
+    ? "✅ Notifiche attive"
+    : "🔔 Attiva notifiche push";
+  document.getElementById("btn-notify").disabled = active;
+}
+
+// ── Monitor Loop ──────────────────────────────────────────────────────────────
+async function startMonitor() {
+  monitorActive = true;
+  paused = false;
+  document.getElementById("ticker").style.display = "flex";
+  document.getElementById("bar-wrap").style.display = "block";
+  document.getElementById("controls").style.display = "flex";
+  // Nascondi solo se le notifiche sono attive, altrimenti aggiorna testo
+  if (Notification.permission !== "granted") {
+    document.getElementById("btn-notify").textContent = "🔔 Attiva notifiche push";
+  }
+  addLog("🚀 Monitor avviato!", "new");
+  scheduleNext();
+}
+
+function scheduleNext() {
+  if (!monitorActive || paused) return;
+  maxSecs = randomInterval();
+  countdownSecs = maxSecs;
+  updateCountdown();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    countdownSecs--;
+    updateCountdown();
+    if (countdownSecs <= 0) {
+      clearInterval(timerInterval);
+      checkNow();
+    }
+  }, 1000);
+}
+
+function updateCountdown() {
+  document.getElementById("countdown").textContent = `${countdownSecs}s`;
+  document.getElementById("check-count").textContent = checkCount;
+  const pct = (countdownSecs / maxSecs) * 100;
+  document.getElementById("countdown-fill").style.width = pct + "%";
+}
+
+async function checkNow() {
+  clearInterval(timerInterval);
+  addLog(`🔍 Controllo #${checkCount + 1}...`);
+
+  try {
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    checkCount++;
+
+    const tickets = data.tickets || [];
+    const newTickets = tickets.filter((t) => !seenIds.has(t.id));
+
+    // Segna tutti come visti
+    tickets.forEach((t) => seenIds.add(t.id));
+    localStorage.setItem("seenIds", JSON.stringify([...seenIds]));
+
+    if (newTickets.length > 0) {
+      addLog(`🎟️ ${newTickets.length} NUOVO/I biglietto/i per Roma!`, "new");
+      playBeep();
+      showToast(`🎟️ ${newTickets.length} nuovo biglietto trovato!`);
+      if (Notification.permission === "granted") {
+        new Notification("🎟️ Nuovo biglietto Olly Roma!", {
+          body: `${newTickets[0].price} — ${newTickets[0].text.slice(0, 60)}`,
+          icon: "/icon.png",
+        });
+      }
+      renderTickets(newTickets);
+    } else if (tickets.length > 0) {
+      addLog(`Nessuna novità (${tickets.length} biglietti già noti)`);
+    } else {
+      addLog(`Nessun biglietto per Roma al momento`);
+    }
+  } catch (err) {
+    addLog(`Errore: ${err.message}`, "err");
+  }
+
+  scheduleNext();
+}
+
+function renderTickets(newTickets) {
+  const list = document.getElementById("ticket-list");
+  newTickets.forEach((ticket) => {
+    const card = document.createElement("div");
+    card.className = "ticket-card";
+    card.innerHTML = `
+      <div class="t-price">${ticket.price}</div>
+      <div class="t-desc">${ticket.text.slice(0, 120)}</div>
+      <a href="${ticket.url}" target="_blank">Apri su Fansale →</a>
+    `;
+    list.prepend(card);
+  });
+}
+
+function toggleMonitor() {
+  paused = !paused;
+  const btn = document.querySelector("#controls .btn-secondary");
+  if (paused) {
+    clearInterval(timerInterval);
+    btn.textContent = "▶ Riprendi";
+    addLog("⏸ Monitor in pausa", "warn");
+  } else {
+    btn.textContent = "⏸ Pausa";
+    addLog("▶ Monitor ripreso");
+    scheduleNext();
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById("btn-sound").textContent = soundEnabled ? "🔊 Suono on" : "🔕 Suono off";
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+window.addEventListener("load", async () => {
+  if ("serviceWorker" in navigator) {
+    const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+    if (reg && Notification.permission === "granted") {
+      updatePushUI(true);
+      addLog("Notifiche già attive — avvio automatico...");
+      await startMonitor();
+      return;
+    }
+  }
+  addLog("Premi il pulsante per attivare le notifiche e avviare il monitor.");
+});
+</script>
+</body>
+</html>
